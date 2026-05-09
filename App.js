@@ -9,6 +9,7 @@ import {
   Alert,
   ActivityIndicator,
   SafeAreaView,
+  AppState,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 
@@ -33,6 +34,13 @@ export default function App() {
 
   useEffect(() => {
     loadState();
+  }, [loadState]);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', state => {
+      if (state === 'active') loadState();
+    });
+    return () => sub.remove();
   }, [loadState]);
 
   async function handleRequestRole() {
