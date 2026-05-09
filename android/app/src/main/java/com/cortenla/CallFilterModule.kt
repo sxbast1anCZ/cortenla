@@ -38,7 +38,16 @@ class CallFilterModule(private val reactContext: ReactApplicationContext) :
                 data: Intent?
             ) {
                 if (requestCode == REQUEST_ROLE_CODE) {
-                    pendingRolePromise?.resolve(resultCode == Activity.RESULT_OK)
+                    // On Android 14+, the system may redirect to Settings instead of showing a
+                    // dialog, returning RESULT_CANCELED even when the role was actually granted.
+                    // Always query isRoleHeld() to get the real state.
+                    val granted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        val roleManager = activity.getSystemService(RoleManager::class.java)
+                        roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
+                    } else {
+                        false
+                    }
+                    pendingRolePromise?.resolve(granted)
                     pendingRolePromise = null
                 }
             }
