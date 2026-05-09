@@ -1,0 +1,8 @@
+{
+  "java.import.exclusions": [
+    "**/node_modules/**",
+    "**/android/build/**",
+    "**/.git/**"
+  ],
+  "gradle.projectOpenBuildFile": "android/build.gradle"
+}
